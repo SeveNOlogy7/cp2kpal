@@ -7,7 +7,12 @@ requires-python = ">=3.11,<3.12"
 dependencies = [
     "pydantic>=2.7",
     "pyyaml>=6.0",
+    "typer>=0.12,<1",
+    "rich>=13.7",
 ]
+
+[project.scripts]
+cp2kpal = "cp2kpal.cli.main:app"
 
 [project.optional-dependencies]
 dev = [
