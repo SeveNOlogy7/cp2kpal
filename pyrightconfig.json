@@ -1,0 +1,11 @@
+{
+  "venvPath": "F:/tbg-proton",
+  "venv": ".venv",
+  "extraPaths": ["src"],
+  "executionEnvironments": [
+    {
+      "root": "src",
+      "extraPaths": ["src"]
+    }
+  ]
+}
