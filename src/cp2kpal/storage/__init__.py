@@ -10,6 +10,7 @@ from .workdir import (
     short_hash,
     stable_slug,
     stage_dir,
+    write_run_manifest,
 )
 
 __all__ = [
@@ -24,4 +25,5 @@ __all__ = [
     "short_hash",
     "stable_slug",
     "stage_dir",
+    "write_run_manifest",
 ]

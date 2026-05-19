@@ -4,12 +4,15 @@ import hashlib
 import re
 from pathlib import Path
 
+import yaml
+
 PROTECTED_NAMES = {
     "cp2k.out",
     "stage.yaml",
     "restart_record.yaml",
     "slurm.out",
     "slurm.err",
+    "cp2kpal.yaml",
 }
 
 
@@ -76,3 +79,21 @@ def has_protected_artifacts(path: Path, protected_names: set[str] | None = None)
     if not path.exists():
         return False
     return any(child.name in names for child in path.rglob("*") if child.is_file())
+
+
+def write_run_manifest(run_dir: Path, *, run_id: str, config_path: str, project_name: str, **extra: str) -> Path:
+    """Write cp2kpal.yaml manifest in the run directory.
+
+    Records run metadata: run_id, config source, project name, and any extra fields.
+    Returns the path to the written manifest.
+    """
+    run_dir.mkdir(parents=True, exist_ok=True)
+    manifest = {
+        "run_id": run_id,
+        "config_path": config_path,
+        "project_name": project_name,
+        **extra,
+    }
+    manifest_path = run_dir / "cp2kpal.yaml"
+    manifest_path.write_text(yaml.safe_dump(manifest, sort_keys=False), encoding="utf-8")
+    return manifest_path
