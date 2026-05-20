@@ -19,12 +19,18 @@ class SlurmSettings(StrictModel):
     partition: str = "deimos_l"
     ntasks: int = 1
     cpus_per_task: int = 1
-    memory_gb: int = 4
-    walltime: str = "01:00:00"
+    memory_gb: int = 64
+    walltime: str = "04:00:00"
     account: str | None = None
     modules: list[str] = Field(default_factory=list)
     module_init_script: str | None = "/etc/profile.d/modules.sh"
     mpiexec: str = "mpiexec"
+    mpi_launcher: str = "mpiexec"
+    """MPI launcher executable (mpiexec, mpirun, srun, etc.)."""
+    extra_env: dict[str, str] = Field(default_factory=dict)
+    """Extra environment variables to export in the sbatch script."""
+    stage_mpirun_np: dict[str, int] = Field(default_factory=dict)
+    """Per-stage MPI task count overrides keyed by stage directory basename."""
 
     @field_validator("ntasks", "cpus_per_task", "memory_gb")
     @classmethod
@@ -37,7 +43,11 @@ class SlurmSettings(StrictModel):
 class DockerSettings(StrictModel):
     image: str = "cp2k/cp2k:latest"
     executable: str = "cp2k.psmp"
+    ncpus: int = 4
+    """Number of MPI ranks inside the container."""
     workdir: str = "/workdir"
+    timeout_seconds: int = 0
+    """Max run time in seconds. 0 = no limit."""
     extra_args: list[str] = Field(default_factory=list)
     env: dict[str, str] = Field(default_factory=dict)
 
