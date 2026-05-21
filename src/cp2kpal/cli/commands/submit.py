@@ -12,7 +12,7 @@ import typer
 from cp2kpal.cli.output import CliError, print_data
 from cp2kpal.config.models import SlurmSettings
 from cp2kpal.exec.slurm import render_sbatch, submit_sbatch, write_sbatch
-from cp2kpal.exec.sync import sync_run_to_remote
+from cp2kpal.exec.sync import sync_run_from_remote, sync_run_to_remote
 
 
 def _ssh_run(host: str, cmd: str) -> subprocess.CompletedProcess[str]:
@@ -212,5 +212,47 @@ def register(main_app: typer.Typer) -> None:
                     "run": resolved.name,
                     "remote": f"{remote_host}:{remote_path}",
                     "status": "synced",
+                }
+            ])
+
+    # ── sync-back ────────────────────────────────────────────────────────
+
+    @main_app.command("sync-back")
+    def sync_back(
+        run_dir: Path = typer.Argument(..., help="Local run directory to sync back to"),
+        remote_host: str = typer.Option(..., "--remote-host", "-H", help="SSH host alias"),
+        remote_root: str = typer.Option(
+            "/HOME/paratera_xy/pxyl068/cp2kpal/runs",
+            "--remote-root",
+            "-R",
+            help="Remote parent directory for runs",
+        ),
+        pattern: list[str] = typer.Option(
+            ["*/outputs/", "*/logs/", "*/metadata/"],
+            "--pattern",
+            "-p",
+            help="Glob patterns to sync back (repeatable, relative to run dir)",
+        ),
+        dry_run: bool = typer.Option(True, "--dry-run/--execute", help="Print sync command without executing"),
+    ) -> None:
+        """Sync outputs/logs/metadata back from remote HPC to the local run directory."""
+        resolved = run_dir.resolve()
+        if not resolved.exists():
+            resolved.mkdir(parents=True, exist_ok=True)
+
+        sync_run_from_remote(
+            local_run_dir=resolved,
+            remote_host=remote_host,
+            remote_root=remote_root,
+            patterns=pattern if pattern else None,
+            dry_run=dry_run,
+        )
+
+        if not dry_run:
+            print_data([
+                {
+                    "run": resolved.name,
+                    "remote": f"{remote_host}:{remote_root}",
+                    "status": "synced_back",
                 }
             ])

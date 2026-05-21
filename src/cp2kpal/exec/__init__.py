@@ -12,7 +12,7 @@ from .slurm import (
     validate_slurm_settings,
     write_sbatch,
 )
-from .sync import sync_run_to_remote
+from .sync import sync_run_from_remote, sync_run_to_remote
 
 __all__ = [
     "DockerRunError",
