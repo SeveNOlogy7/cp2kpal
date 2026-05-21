@@ -34,6 +34,64 @@ class GeoOptResult:
     warnings: int = 0
 
 
+def detect_stage_status(path: Path) -> dict[str, object]:
+    """Analyze a CP2K output file and determine the stage status.
+
+    Returns a dict with ``status``, ``failure_reason`` (if any),
+    ``converged``, ``final_energy``, ``total_steps``, and ``n_scf_steps``.
+    """
+    text = path.read_text(encoding="utf-8", errors="replace")
+
+    result: dict[str, object] = {
+        "status": "error",
+        "failure_reason": None,
+        "converged": False,
+        "final_energy": None,
+        "total_steps": 0,
+        "n_scf_steps": 0,
+    }
+
+    # Check if cp2k.out exists and has content
+    if len(text.strip()) < 50:
+        result["failure_reason"] = "Output file is empty or too short"
+        return result
+
+    # Detect MPI abort / crash
+    if "MPI_Abort" in text:
+        result["status"] = "failed"
+        result["failure_reason"] = "MPI_Abort — CP2K crashed"
+        result["converged"] = False
+        # Still try to extract partial geo_opt info
+    elif "PROGRAM ENDED AT" not in text:
+        result["status"] = "error"
+        result["failure_reason"] = "CP2K did not finish — job likely killed"
+        return result
+
+    # Parse geo_opt trajectory
+    geo = parse_geo_opt(path)
+
+    if geo.converged:
+        result["status"] = "completed"
+        result["converged"] = True
+    elif result["status"] not in ("failed", "error"):
+        # Program ended but geo_opt didn't converge
+        result["status"] = "failed"
+        result["failure_reason"] = "Geometry optimization did not converge"
+        result["converged"] = False
+
+    result["final_energy"] = geo.final_energy
+    result["total_steps"] = geo.total_steps
+    result["n_scf_steps"] = geo.n_scf_steps
+
+    # Check SCF convergence in last step
+    if "SCF run NOT converged" in text:
+        result["failure_reason"] = "SCF did not converge in the last iteration"
+        if result["status"] not in ("error",):
+            result["status"] = "failed"
+
+    return result
+
+
 def parse_geo_opt(path: Path) -> GeoOptResult:
     """Parse a CP2K output file and extract GEO_OPT trajectory.
 
