@@ -420,7 +420,7 @@ Render an sbatch script and optionally submit it to Slurm.
 cp2kpal submit <stage-dir> \
     --cmd "mpiexec -n <N> cp2k.psmp -i inputs/cp2k.inp -o outputs/cp2k.out" \
     [--partition deimos_l] [--ntasks 120] [--cpus-per-task 1] [--mem 64] \
-    [--walltime "04:00:00"] [--account <account>] \
+    [--walltime "04:00:00"] \
     [--module "cp2k/2025.1"] [--pre-cmd "echo ready"] \
     [--chdir <path>] \
     [--submit] \
@@ -473,7 +473,7 @@ for detailed usage.
 | Class | Description |
 |-------|-------------|
 | `ProjectSettings` | Top-level project: `name`, `work_dir`, `dry_run` |
-| `SlurmSettings` | Slurm cluster: `partition`, `ntasks`, `cpus_per_task`, `memory_gb`, `walltime`, `account`, `modules`, `module_init_script`, `mpi_launcher`, `extra_env`, `stage_mpirun_np` |
+| `SlurmSettings` | Slurm cluster: `partition`, `ntasks`, `cpus_per_task`, `memory_gb`, `walltime`, `modules`, `module_init_script`, `mpi_launcher`, `extra_env`, `stage_mpirun_np` |
 | `DockerSettings` | Docker container: `image`, `executable`, `ncpus`, `workdir`, `timeout_seconds`, `extra_args`, `env` |
 | `Cp2kSettings` | CP2K runner: `command`, `input_path`, `output_path` |
 
