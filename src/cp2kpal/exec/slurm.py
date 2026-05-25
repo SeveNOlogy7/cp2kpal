@@ -56,8 +56,6 @@ def render_sbatch(
     ]
     if chdir is not None:
         lines.append(f"#SBATCH --chdir={chdir.resolve().as_posix()}")
-    if settings.account:
-        lines.append(f"#SBATCH --account={settings.account}")
     if array:
         lines.append(f"#SBATCH --array={array}")
 

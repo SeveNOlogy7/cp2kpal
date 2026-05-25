@@ -21,7 +21,6 @@ class SlurmSettings(StrictModel):
     cpus_per_task: int = 1
     memory_gb: int = 64
     walltime: str = "04:00:00"
-    account: str | None = None
     modules: list[str] = Field(default_factory=list)
     module_init_script: str | None = "/etc/profile.d/modules.sh"
     mpiexec: str = "mpiexec"

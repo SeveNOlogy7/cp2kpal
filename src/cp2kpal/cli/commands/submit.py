@@ -50,7 +50,6 @@ def register(main_app: typer.Typer) -> None:
         cpus_per_task: int = typer.Option(1, "--cpus-per-task", help="CPUs per task"),
         memory_gb: int = typer.Option(64, "--mem", help="Memory in GB"),
         walltime: str = typer.Option("04:00:00", "--walltime", "-t", help="Walltime (HH:MM:SS)"),
-        account: str | None = typer.Option(None, "--account", "-A", help="Slurm account"),
         modules: list[str] = typer.Option([], "--module", help="Modules to load (repeatable)"),
         chdir: Path | None = typer.Option(None, "--chdir", "-D", help="Stage dir on disk (defaults to stage_dir arg)"),
         pre_cmd: list[str] = typer.Option([], "--pre-cmd", help="Commands before main command (repeatable)"),
@@ -86,7 +85,6 @@ def register(main_app: typer.Typer) -> None:
             cpus_per_task=cpus_per_task,
             memory_gb=memory_gb,
             walltime=walltime,
-            account=account,
             modules=modules,
         )
 
