@@ -6,6 +6,7 @@ from cp2kpal import __version__
 from cp2kpal.cli.commands.research import app as research_app
 from cp2kpal.cli.commands.submit import register as register_submit
 from cp2kpal.cli.commands.analysis import register as register_analysis
+from cp2kpal.cli.commands.track import register as register_track
 
 app = typer.Typer(
     help="CP2K workflow infrastructure: manage research projects, experiments, and runs.",
@@ -15,6 +16,7 @@ app = typer.Typer(
 app.add_typer(research_app, name="research")
 register_submit(app)
 register_analysis(app)
+register_track(app)
 
 
 def version_callback(value: bool) -> None:
